@@ -1,0 +1,61 @@
+<aside id="sidebar">
+            <div style="display:flex;align-items:center;gap:0.625rem;margin-bottom:2rem;padding:0 0.25rem;">
+                <div class="logo-mark">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-size:0.95rem;font-weight:800;letter-spacing:-0.02em;color:var(--text-primary);">SmartPay</div>
+                    <div
+                        style="font-size:0.6rem;color:var(--primary);font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">
+                        Premium</div>
+                </div>
+            </div>
+
+            <nav id="main-nav" style="flex:1;">
+                <div
+                    style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);padding:0 0.875rem;margin-bottom:0.5rem;">
+                    Menu</div>
+                <a onclick="navigateTo('dashboard')" class="sidebar-item active" data-view="dashboard"><i
+                        data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</a>
+                <a onclick="navigateTo('wallet')" class="sidebar-item" data-view="wallet"><i data-lucide="wallet"
+                        class="w-4 h-4"></i> Wallet</a>
+                <a onclick="navigateTo('payment')" class="sidebar-item" data-view="payment"><i data-lucide="send"
+                        class="w-4 h-4"></i> Send Money</a>
+                <a onclick="navigateTo('transactions')" class="sidebar-item" data-view="transactions"><i
+                        data-lucide="list-ordered" class="w-4 h-4"></i> Transactions</a>
+                <a onclick="navigateTo('tracker')" class="sidebar-item" data-view="tracker"><i data-lucide="bar-chart-2"
+                        class="w-4 h-4"></i> Finance Tracker</a>
+                <a onclick="navigateTo('reports')" class="sidebar-item" data-view="reports"><i data-lucide="file-bar-chart"
+                        class="w-4 h-4"></i> Reports</a>
+                <a onclick="navigateTo('contacts')" class="sidebar-item" data-view="contacts"><i data-lucide="users"
+                        class="w-4 h-4"></i> Contacts</a>
+
+                <div
+                    style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);padding:0 0.875rem;margin:1rem 0 0.5rem;border-top:1px solid var(--border);padding-top:1rem;">
+                    Account</div>
+                <a onclick="navigateTo('profile')" class="sidebar-item" data-view="profile"><i data-lucide="user-circle"
+                        class="w-4 h-4"></i> Profile</a>
+                <a onclick="navigateTo('settings')" class="sidebar-item" data-view="settings"><i data-lucide="settings"
+                        class="w-4 h-4"></i> Settings</a>
+                <a onclick="logout()" class="sidebar-item" style="color:var(--red);margin-top:0.25rem;font-weight:600;"><i
+                        data-lucide="log-out" class="w-4 h-4"></i> Logout</a>
+            </nav>
+
+            <!-- User chip -->
+            <div
+                style="background:var(--bg-base);border:1px solid var(--border);border-radius:0.875rem;padding:0.75rem;margin-top:auto;">
+                <div style="display:flex;align-items:center;gap:0.625rem;">
+                    <div id="sidebar-avatar"
+                        style="width:32px;height:32px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;color:#fff;">
+                        A</div>
+                    <div style="overflow:hidden;">
+                        <div id="sidebar-name"
+                            style="font-size:0.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                            Aditya Sharma</div>
+                        <div style="font-size:0.62rem;color:var(--green);font-weight:600;">● Online</div>
+                    </div>
+                </div>
+            </div>
+        </aside>

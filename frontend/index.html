@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPay — Premium Payment System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <!-- ============================================================
+     AUTH SCREEN
+============================================================ -->
+    <div id="auth-screen">
+        <div class="auth-bg-grid"></div>
+        <div class="auth-orb auth-orb-1"></div>
+        <div class="auth-orb auth-orb-2"></div>
+
+        <div class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <div class="auth-logo-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div style="font-size:1.1rem;font-weight:800;letter-spacing:-0.02em;color:var(--text-primary);">SmartPay</div>
+                        <div
+                            style="font-size:0.65rem;color:var(--primary);font-weight:600;letter-spacing:0.1em;text-transform:uppercase;">
+                            Premium</div>
+                    </div>
+                </div>
+
+                <div class="auth-tab-bar">
+                    <div class="auth-tab active" onclick="switchAuthTab('login')">Sign In</div>
+                    <div class="auth-tab" onclick="switchAuthTab('signup')">Create Account</div>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <div id="form-login" class="auth-form active">
+                    <div class="auth-input-group">
+                        <label>Email or Phone</label>
+                        <div class="auth-input-wrap">
+                            <i data-lucide="user" class="input-icon"></i>
+                            <input id="login-identity" class="auth-input" type="text" placeholder="you@example.com"
+                                autocomplete="username">
+                        </div>
+                        <div id="login-identity-err" class="auth-error-msg">Please enter your email or phone.</div>
+                    </div>
+                    <div class="auth-input-group">
+                        <label>Password</label>
+                        <div class="auth-input-wrap">
+                            <i data-lucide="lock" class="input-icon"></i>
+                            <input id="login-password" class="auth-input" type="password" placeholder="••••••••"
+                                autocomplete="current-password">
+                            <i data-lucide="eye" class="input-icon" style="left:auto;right:0.875rem;cursor:pointer;"
+                                onclick="togglePass('login-password',this)"></i>
+                        </div>
+                        <div id="login-pass-err" class="auth-error-msg">Password required.</div>
+                    </div>
+                    <button class="auth-btn" onclick="handleLogin()">Sign In to SmartPay</button>
+                    <div style="text-align:center;margin-top:1rem;font-size:0.72rem;color:var(--text-muted);">
+                        Demo: <span style="color:var(--primary);font-weight:600;">demo@smartpay.in / demo1234</span>
+                    </div>
+                </div>
+
+                <!-- SIGNUP FORM -->
+                <div id="form-signup" class="auth-form">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div class="auth-input-group">
+                            <label>First Name</label>
+                            <div class="auth-input-wrap">
+                                <i data-lucide="user" class="input-icon"></i>
+                                <input id="signup-fname" class="auth-input" type="text" placeholder="Aditya">
+                            </div>
+                        </div>
+                        <div class="auth-input-group">
+                            <label>Last Name</label>
+                            <div class="auth-input-wrap">
+                                <i data-lucide="user" class="input-icon"></i>
+                                <input id="signup-lname" class="auth-input" type="text" placeholder="Sharma">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="auth-input-group">
+                        <label>Email</label>
+                        <div class="auth-input-wrap">
+                            <i data-lucide="mail" class="input-icon"></i>
+                            <input id="signup-email" class="auth-input" type="email" placeholder="you@example.com">
+                        </div>
+                        <div id="signup-email-err" class="auth-error-msg"></div>
+                    </div>
+                    <div class="auth-input-group">
+                        <label>Mobile Number</label>
+                        <div class="auth-input-wrap">
+                            <i data-lucide="phone" class="input-icon"></i>
+                            <input id="signup-phone" class="auth-input" type="tel" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric"
+                                oninput="strictPhoneInput(this,'signup-phone-msg')">
+                        </div>
+                        <div id="signup-phone-msg" class="field-msg"></div>
+                    </div>
+                    <div class="auth-input-group">
+                        <label>Password</label>
+                        <div class="auth-input-wrap">
+                            <i data-lucide="lock" class="input-icon"></i>
+                            <input id="signup-password" class="auth-input" type="password"
+                                placeholder="Min 8 characters" oninput="validateSignupPass(this)">
+                            <i data-lucide="eye" class="input-icon" style="left:auto;right:0.875rem;cursor:pointer;"
+                                onclick="togglePass('signup-password',this)"></i>
+                        </div>
+                        <div id="signup-pass-strength" class="field-msg"></div>
+                    </div>
+                    <button class="auth-btn" onclick="handleSignup()">Create Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <!-- ============================================================
+     APP SCREEN
+============================================================ -->
+    <div id="app-screen">
+
+        <!-- Sidebar -->
+        <!-- SIDEBAR_PLACEHOLDER -->
+
+        <!-- Sidebar overlay for mobile -->
+        <div id="sidebar-overlay" onclick="closeMobileMenu()"></div>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Header -->
+            <!-- HEADER_PLACEHOLDER -->
+
+            <!-- ==================== DASHBOARD ==================== -->
+            <section id="view-dashboard" class="view-content active">
+                <div style="margin-bottom:2rem;">
+                    <h2 style="font-size:1.5rem;font-weight:800;" id="dash-greeting">Hello, Aditya! 👋</h2>
+                    <p style="color:var(--text-secondary);font-size:0.82rem;margin-top:0.25rem;">Here's your financial
+                        overview</p>
+                </div>
+
+                <div
+                    style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;">
+                    <div class="stat-card">
+                        <div style="display:flex;align-items:center;gap:0.625rem;margin-bottom:0.75rem;">
+                            <div style="padding:0.5rem;background:rgba(249,115,22,0.1);border-radius:0.5rem;"><i
+                                    data-lucide="wallet"
+                                    style="width:14px;height:14px;color:var(--primary);display:block;"></i></div>
+                            <span style="font-size:0.7rem;color:var(--text-secondary);">Wallet Balance</span>
+                        </div>
+                        <div style="font-size:1.4rem;font-weight:800;" class="balance-val">₹12,450.00</div>
+                        <div style="font-size:0.68rem;color:var(--green);margin-top:0.25rem;font-weight:600;">↑
+                            ₹1,250.00 this month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div style="display:flex;align-items:center;gap:0.625rem;margin-bottom:0.75rem;">
+                            <div style="padding:0.5rem;background:rgba(37,99,235,0.1);border-radius:0.5rem;"><i
+                                    data-lucide="trending-up"
+                                    style="width:14px;height:14px;color:var(--blue);display:block;"></i></div>
+                            <span style="font-size:0.7rem;color:var(--text-secondary);">Total Income</span>
+                        </div>
+                        <div style="font-size:1.4rem;font-weight:800;">₹25,300.00</div>
+                        <div style="font-size:0.68rem;color:var(--green);margin-top:0.25rem;font-weight:600;">↑
+                            ₹5,000.00 this month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div style="display:flex;align-items:center;gap:0.625rem;margin-bottom:0.75rem;">
+                            <div style="padding:0.5rem;background:rgba(220,38,38,0.1);border-radius:0.5rem;"><i
+                                    data-lucide="trending-down"
+                                    style="width:14px;height:14px;color:var(--red);display:block;"></i></div>
+                            <span style="font-size:0.7rem;color:var(--text-secondary);">Total Expenses</span>
+                        </div>
+                        <div style="font-size:1.4rem;font-weight:800;" id="dash-total-expenses">₹0.00</div>
+                        <div style="font-size:0.68rem;color:var(--red);margin-top:0.25rem;font-weight:600;"
+                            id="dash-expense-perf">— this month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div style="display:flex;align-items:center;gap:0.625rem;margin-bottom:0.75rem;">
+                            <div style="padding:0.5rem;background:rgba(22,163,74,0.1);border-radius:0.5rem;"><i
+                                    data-lucide="piggy-bank"
+                                    style="width:14px;height:14px;color:var(--green);display:block;"></i></div>
+                            <span style="font-size:0.7rem;color:var(--text-secondary);">Budget Remaining</span>
+                        </div>
+                        <div style="font-size:1.4rem;font-weight:800;" id="dash-budget-remain">₹0.00</div>
+                        <div style="font-size:0.68rem;margin-top:0.25rem;font-weight:600;" id="dash-budget-status">
+                            Within Limits</div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;">
+                    <!-- Quick Pay -->
+                    <div class="glass-card" style="padding:1.5rem;">
+                        <div style="font-size:0.8rem;font-weight:700;margin-bottom:1.25rem;color:var(--text-primary);">
+                            Quick Payment</div>
+                        <form onsubmit="handleQuickPay(event)" style="display:flex;flex-direction:column;gap:0.75rem;">
+                            <div>
+                                <label
+                                    style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-secondary);font-weight:700;display:block;margin-bottom:0.4rem;">Pay
+                                    To (UPI/Name)</label>
+                                <input type="text" id="dash-pay-to" placeholder="user@upi or name" class="input-dark"
+                                    style="font-size:0.8rem;">
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                                <div>
+                                    <label
+                                        style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-secondary);font-weight:700;display:block;margin-bottom:0.4rem;">Amount
+                                        ₹</label>
+                                    <input type="number" id="dash-pay-amt" value="500" class="input-dark"
+                                        style="font-size:0.8rem;" min="1" max="100000"
+                                        oninput="document.getElementById('btn-amt').innerText=this.value;validateTransferAmount(this,'dash-amt-msg')">
+                                    <div id="dash-amt-msg" class="field-msg" style="font-size:0.62rem;"></div>
+                                </div>
+                                <div>
+                                    <label
+                                        style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-secondary);font-weight:700;display:block;margin-bottom:0.4rem;">Category</label>
+                                    <select id="dash-pay-category" class="input-dark" style="font-size:0.78rem;">
+                                        <option value="Food & Dining">Food</option>
+                                        <option value="Shopping">Shopping</option>
+                                        <option value="Transport">Transport</option>
+                                        <option value="Bills & Utilities">Bills</option>
+                                        <option value="Entertainment">Entertainment</option>
+                                        <option value="Others" selected>Others</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label
+                                    style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-secondary);font-weight:700;display:block;margin-bottom:0.4rem;">Method</label>
+                                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;">
+                                    <button type="button" onclick="selectQuickMethod('upi')" id="q-upi"
+                                        class="method-btn active"><i data-lucide="zap"
+                                            style="width:12px;height:12px;"></i> UPI</button>
+                                    <button type="button" onclick="selectQuickMethod('card')" id="q-card"
+                                        class="method-btn"><i data-lucide="credit-card"
+                                            style="width:12px;height:12px;"></i> Card</button>
+                                    <button type="button" onclick="selectQuickMethod('wallet')" id="q-wallet"
+                                        class="method-btn"><i data-lucide="wallet" style="width:12px;height:12px;"></i>
+                                        Wallet</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label
+                                    style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-secondary);font-weight:700;display:block;margin-bottom:0.4rem;">UPI PIN</label>
+                                <input type="password" id="dash-pay-upi-pin" placeholder="****" class="input-dark"
+                                    style="font-size:0.8rem;" maxlength="6" pattern="\d{4,6}" required>
+                            </div>
+                            <button type="submit" class="btn-gold"
+                                style="width:100%;padding:0.75rem;margin-top:0.25rem;">Pay ₹<span
+                                    id="btn-amt">500</span></button>
+                        </form>
+                    </div>
+
+                    <!-- Budget Tracker -->
+                    <div class="glass-card" style="padding:1.5rem;display:flex;flex-direction:column;">
+                        <div style="font-size:0.8rem;font-weight:700;margin-bottom:1.25rem;">Budget Progress</div>
+                        <div id="dash-budget-bars" style="display:flex;flex-direction:column;gap:1rem;flex:1;"></div>
+                        <button onclick="navigateTo('tracker')" class="btn-ghost"
+                            style="width:100%;margin-top:1rem;">Manage Budgets</button>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="glass-card" style="padding:1.5rem;display:flex;flex-direction:column;">
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+                            <div style="font-size:0.8rem;font-weight:700;">Recent Activity</div>
+                            <a onclick="navigateTo('transactions')"
+                                style="font-size:0.68rem;color:var(--primary);cursor:pointer;font-weight:600;">View All
+                                →</a>
+                        </div>
+                        <div id="mini-transactions" style="display:flex;flex-direction:column;gap:0.875rem;flex:1;">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== WALLET ==================== -->
+            <section id="view-wallet" class="view-content">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+                    <h2 style="font-size:1.5rem;font-weight:800;">My Wallet</h2>
+                    <div style="display:flex;gap:0.625rem;">
+                        <button onclick="openModal('add-bank')" class="btn-ghost"
+                            style="display:flex;align-items:center;gap:0.5rem;font-size:0.78rem;color:var(--blue);border-color:rgba(37,99,235,0.3);">
+                            <i data-lucide="landmark" style="width:14px;height:14px;"></i> Add Bank
+                        </button>
+                        <button onclick="openModal('add-card')" class="btn-ghost"
+                            style="display:flex;align-items:center;gap:0.5rem;font-size:0.78rem;color:var(--purple);border-color:rgba(124,58,237,0.3);">
+                            <i data-lucide="credit-card" style="width:14px;height:14px;"></i> Add Card
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;">
+                    <div style="display:flex;flex-direction:column;gap:1rem;">
+                        <!-- Balance Card -->
+                        <div class="gold-card" style="padding:2rem;">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem;">
+                                <div>
+                                    <div
+                                        style="font-size:0.65rem;color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem;">
+                                        Available Balance</div>
+                                    <div style="font-size:2.5rem;font-weight:800;color:var(--primary-light);"
+                                        class="balance-val">₹12,450.00</div>
+                                </div>
+                                <div
+                                    style="background:rgba(249,115,22,0.1);padding:0.875rem;border-radius:1rem;border:1px solid var(--primary-border);">
+                                    <i data-lucide="wallet"
+                                        style="width:24px;height:24px;color:var(--primary);display:block;"></i>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+                                <button onclick="openModal('add-funds')" class="btn-gold"
+                                    style="flex:1;padding:0.875rem;">Add Funds</button>
+                                <button class="btn-ghost" style="flex:1;padding:0.875rem;">Withdraw</button>
+                            </div>
+                        </div>
+
+                        <!-- Banks & Cards -->
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                            <div class="glass-card" style="padding:1.25rem;">
+                                <div
+                                    style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                                    <div
+                                        style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);">
+                                        Bank Accounts</div>
+                                    <i data-lucide="landmark"
+                                        style="width:12px;height:12px;color:var(--text-muted);display:block;"></i>
+                                </div>
+                                <div id="bank-list" style="display:flex;flex-direction:column;gap:0.625rem;"></div>
+                            </div>
+                            <div class="glass-card" style="padding:1.25rem;">
+                                <div
+                                    style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                                    <div
+                                        style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);">
+                                        Cards</div>
+                                    <i data-lucide="credit-card"
+                                        style="width:12px;height:12px;color:var(--text-muted);display:block;"></i>
+                                </div>
+                                <div id="card-list" style="display:flex;flex-direction:column;gap:0.625rem;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Preview -->
+                    <div>
+                        <div id="active-card-preview" class="credit-card-ui"
+                            style="padding:1.5rem;height:200px;display:flex;flex-direction:column;justify-content:space-between;">
+                            <div style="display:flex;justify-content:space-between;align-items:start;">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                                    stroke="rgba(249,115,22,0.5)" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                </svg>
+                                <span
+                                    style="font-size:0.65rem;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:0.1em;text-transform:uppercase;">SmartPay Gold</span>
+                            </div>
+                            <div>
+                                <p style="font-family:'DM Mono',monospace;font-size:0.95rem;letter-spacing:0.2em;color:rgba(255,255,255,0.9);"
+                                    id="card-number-display">•••• •••• •••• 5590</p>
+                                <div
+                                    style="display:flex;justify-content:space-between;margin-top:1rem;align-items:flex-end;">
+                                    <div>
+                                        <div
+                                            style="font-size:0.6rem;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:0.2rem;">
+                                            Card Holder</div>
+                                        <div style="font-size:0.78rem;font-weight:700;" id="card-holder-display">Aditya
+                                            Sharma</div>
+                                    </div>
+                                    <div style="text-align:right;">
+                                        <div
+                                            style="font-size:0.6rem;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:0.2rem;">
+                                            Expires</div>
+                                        <div
+                                            style="font-size:0.78rem;font-weight:700;font-family:'DM Mono',monospace;">
+                                            12/28</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SEND MONEY ==================== -->
+            <section id="view-payment" class="view-content">
+                <div style="margin-bottom:2rem;">
+                    <h2 style="font-size:1.5rem;font-weight:800;">Send Money</h2>
+                    <p style="color:var(--text-secondary);font-size:0.82rem;margin-top:0.25rem;">Choose your transfer
+                        method</p>
+                </div>
+
+                <div style="max-width:700px;margin:0 auto;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+                        <div onclick="showPaymentForm('mobile')" class="transfer-option glass-card"
+                            style="padding:2rem;text-align:center;cursor:pointer;">
+                            <div
+                                style="width:56px;height:56px;background:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;box-shadow:0 0 24px rgba(124,58,237,0.3);">
+                                <i data-lucide="phone" style="width:24px;height:24px;color:white;display:block;"></i>
+                            </div>
+                            <div style="font-weight:700;font-size:0.9rem;">Mobile / UPI</div>
+                            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.375rem;">Send via UPI ID
+                                or mobile</div>
+                        </div>
+                        <div onclick="showPaymentForm('bank')" class="transfer-option glass-card"
+                            style="padding:2rem;text-align:center;cursor:pointer;">
+                            <div
+                                style="width:56px;height:56px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;box-shadow:0 0 24px rgba(37,99,235,0.3);">
+                                <i data-lucide="landmark" style="width:24px;height:24px;color:white;display:block;"></i>
+                            </div>
+                            <div style="font-weight:700;font-size:0.9rem;">Bank Transfer</div>
+                            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.375rem;">NEFT / RTGS /
+                                IMPS</div>
+                        </div>
+                    </div>
+
+                    <div id="payment-form-container" class="glass-card" style="padding:2rem;display:none;">
+                        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;">
+                            <button onclick="hidePaymentForm()"
+                                style="background:var(--bg-base);border:1px solid var(--border);border-radius:0.5rem;padding:0.5rem;cursor:pointer;">
+                                <i data-lucide="arrow-left"
+                                    style="width:16px;height:16px;color:var(--text-primary);display:block;"></i>
+                            </button>
+                            <h3 id="payment-title" style="font-weight:700;font-size:1rem;">Payment Details</h3>
+                        </div>
+
+                        <form id="pay-form" style="display:flex;flex-direction:column;gap:1.25rem;"
+                            onsubmit="submitPayment(event)">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                <div>
+                                    <label id="recipient-label"
+                                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Recipient</label>
+                                    <input type="text" id="pay-to" placeholder="UPI ID / Account" class="input-dark"
+                                        required>
+                                    <div id="upi-validation-msg" class="field-msg"></div>
+                                </div>
+                                <div>
+                                    <label
+                                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Category</label>
+                                    <select id="pay-category" class="input-dark">
+                                        <option value="Food & Dining">Food & Dining</option>
+                                        <option value="Shopping">Shopping</option>
+                                        <option value="Transport">Transport</option>
+                                        <option value="Bills & Utilities">Bills & Utilities</option>
+                                        <option value="Entertainment">Entertainment</option>
+                                        <option value="Others" selected>Others</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Bank-specific fields -->
+                            <div id="bank-extra-fields"
+                                style="display:none;flex-direction:column;gap:1rem;">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                    <div>
+                                        <label
+                                            style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Account
+                                            Number</label>
+                                        <input type="text" id="pay-account-no" placeholder="123456789012"
+                                            class="input-dark" oninput="validateAccountNo(this)">
+                                        <div id="account-no-msg" class="field-msg"></div>
+                                    </div>
+                                    <div>
+                                        <label
+                                            style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">IFSC
+                                            Code</label>
+                                        <input type="text" id="pay-ifsc" placeholder="HDFC0001234" class="input-dark"
+                                            oninput="validateIFSC(this)" style="text-transform:uppercase;">
+                                        <div id="ifsc-msg" class="field-msg"></div>
+                                    </div>
+                                </div>
+                                <div id="bank-verify-result"
+                                    style="display:none;background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.2);border-radius:0.625rem;padding:0.75rem;font-size:0.78rem;">
+                                </div>
+                                <button type="button" onclick="verifyBankAccount()" class="btn-ghost"
+                                    style="width:fit-content;font-size:0.78rem;">Verify Bank Account</button>
+                            </div>
+
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                <div>
+                                    <label
+                                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Amount
+                                        (₹)</label>
+                                    <input type="number" id="pay-amt" placeholder="0.00" class="input-dark"
+                                        style="font-size:1rem;font-weight:700;" required min="1" max="100000"
+                                        oninput="validateTransferAmount(this,'amt-msg')">
+                                    <div id="amt-msg" class="field-msg"></div>
+                                </div>
+                                <div>
+                                    <label
+                                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Pay
+                                        Using</label>
+                                    <select id="pay-source" class="input-dark"></select>
+                                </div>
+                            </div>
+
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                <div>
+                                    <label
+                                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Note
+                                        (optional)</label>
+                                    <input type="text" id="pay-note" placeholder="What's this payment for?"
+                                        class="input-dark">
+                                </div>
+                                <div>
+                                    <label
+                                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">UPI PIN</label>
+                                    <input type="password" id="pay-upi-pin" placeholder="****"
+                                        class="input-dark" maxlength="6" pattern="\d{4,6}" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-gold"
+                                style="width:100%;padding:1rem;font-size:0.9rem;">Confirm & Send</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TRANSACTIONS ==================== -->
+            <section id="view-transactions" class="view-content">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+                    <h2 style="font-size:1.5rem;font-weight:800;">Transaction History</h2>
+                    <div style="display:flex;gap:0.625rem;">
+                        <select id="txn-filter" class="input-dark" style="width:auto;font-size:0.78rem;"
+                            onchange="renderTransactions()">
+                            <option value="all">All</option>
+                            <option value="expense">Expenses</option>
+                            <option value="income">Income</option>
+                        </select>
+                        <select id="txn-cat-filter" class="input-dark" style="width:auto;font-size:0.78rem;"
+                            onchange="renderTransactions()">
+                            <option value="all">All Categories</option>
+                            <option value="Food & Dining">Food & Dining</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Bills & Utilities">Bills</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="glass-card" style="overflow:hidden;">
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead style="background:var(--bg-base);">
+                            <tr>
+                                <th
+                                    style="padding:1rem;text-align:left;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">
+                                    Date & Time</th>
+                                <th
+                                    style="padding:1rem;text-align:left;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">
+                                    Recipient</th>
+                                <th
+                                    style="padding:1rem;text-align:left;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">
+                                    Category</th>
+                                <th
+                                    style="padding:1rem;text-align:left;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">
+                                    Method</th>
+                                <th
+                                    style="padding:1rem;text-align:left;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">
+                                    Status</th>
+                                <th
+                                    style="padding:1rem;text-align:right;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">
+                                    Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="full-txn-table" style="font-size:0.82rem;"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ==================== FINANCE TRACKER ==================== -->
+            <section id="view-tracker" class="view-content">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
+                    <div>
+                        <h2 style="font-size:1.5rem;font-weight:800;">Finance & Budgeting</h2>
+                        <p style="color:var(--text-secondary);font-size:0.82rem;margin-top:0.25rem;">Track your monthly
+                            spending limits</p>
+                    </div>
+                    <button onclick="openModal('edit-budget')" class="btn-gold"
+                        style="display:flex;align-items:center;gap:0.5rem;">
+                        <i data-lucide="sliders" style="width:14px;height:14px;"></i> Update Budgets
+                    </button>
+                </div>
+
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:2rem;">
+                    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+                        <div class="glass-card" style="padding:1.5rem;">
+                            <div style="font-size:0.8rem;font-weight:700;margin-bottom:1.5rem;">Budget Overview</div>
+                            <div id="budget-detailed-list" style="display:flex;flex-direction:column;gap:1.5rem;"></div>
+                        </div>
+
+                        <!-- FEATURE 4: Category Manager -->
+                        <div class="glass-card" style="padding:1.5rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+                                <div>
+                                    <div style="font-size:0.8rem;font-weight:700;">Custom Categories</div>
+                                    <div style="font-size:0.68rem;color:var(--text-muted);margin-top:0.2rem;">Create, edit and manage your budget categories</div>
+                                </div>
+                                <button onclick="openAddCategoryModal()" class="btn-gold" style="display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;">
+                                    <i data-lucide="plus" style="width:12px;height:12px;"></i> New Category
+                                </button>
+                            </div>
+                            <div id="category-manager-list"></div>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:1rem;">
+                        <div class="glass-card" style="padding:1.5rem;text-align:center;">
+                            <div style="font-size:0.8rem;font-weight:700;margin-bottom:1.25rem;">Category Split</div>
+                            <div style="height:180px;"><canvas id="trackerPieChart"></canvas></div>
+                            <div style="margin-top:1.25rem;display:flex;flex-direction:column;gap:0.625rem;"
+                                id="tracker-legend"></div>
+                        </div>
+                        <div class="gold-card" style="padding:1.25rem;">
+                            <div
+                                style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;color:var(--primary);font-size:0.78rem;font-weight:700;">
+                                <i data-lucide="zap" style="width:14px;height:14px;"></i> Smart Insight
+                            </div>
+                            <p style="font-size:0.78rem;color:var(--text-secondary);line-height:1.6;"
+                                id="budget-insight">Analyzing your patterns...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== CONTACTS ==================== -->
+            <section id="view-contacts" class="view-content">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+                    <h2 style="font-size:1.5rem;font-weight:800;">Contacts</h2>
+                    <button onclick="openModal('add-contact')" class="btn-gold"
+                        style="display:flex;align-items:center;gap:0.5rem;">
+                        <i data-lucide="user-plus" style="width:14px;height:14px;"></i> Add Contact
+                    </button>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;"
+                    id="contacts-grid">
+                </div>
+            </section>
+
+            <!-- ==================== PROFILE ==================== -->
+            <section id="view-profile" class="view-content">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+                    <h2 style="font-size:1.5rem;font-weight:800;">My Profile</h2>
+                    <button onclick="openModal('edit-profile')" class="btn-gold"
+                        style="display:flex;align-items:center;gap:0.5rem;">
+                        <i data-lucide="edit" style="width:14px;height:14px;"></i> Edit Profile
+                    </button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+                    <!-- Profile card -->
+                    <div class="gold-card" style="padding:2rem;">
+                        <div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:2rem;">
+                            <div id="profile-avatar-big"
+                                style="width:72px;height:72px;background:linear-gradient(135deg,var(--primary-dark),var(--primary));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:800;color:#fff;border:3px solid rgba(249,115,22,0.3);">
+                                A</div>
+                            <div>
+                                <div id="profile-name-display" style="font-size:1.25rem;font-weight:800;">Aditya Sharma
+                                </div>
+                                <div style="color:var(--primary);font-size:0.72rem;font-weight:600;">Premium Member</div>
+                                <div style="color:var(--text-muted);font-size:0.7rem;margin-top:0.25rem;"
+                                    id="profile-upi-display">aditya@smartpay</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:1rem;">
+                            <div
+                                style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px solid var(--border);">
+                                <span
+                                    style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;font-weight:700;">Email</span>
+                                <span style="font-size:0.82rem;font-weight:600;"
+                                    id="profile-email-display">aditya@email.com</span>
+                            </div>
+                            <div
+                                style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px solid var(--border);">
+                                <span
+                                    style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;font-weight:700;">Mobile</span>
+                                <span style="font-size:0.82rem;font-weight:600;" id="profile-phone-display">+91 98765
+                                    43210</span>
+                            </div>
+                            <div
+                                style="display:flex;justify-content:space-between;padding-bottom:0.875rem;border-bottom:1px solid var(--border);">
+                                <span
+                                    style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;font-weight:700;">UPI
+                                    ID</span>
+                                <span style="font-size:0.82rem;font-weight:600;color:var(--primary);"
+                                    id="profile-upi-main">aditya@smartpay</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;">
+                                <span
+                                    style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;font-weight:700;">Member
+                                    Since</span>
+                                <span style="font-size:0.82rem;font-weight:600;" id="profile-since">January 2024</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- UPI ID Panel -->
+                    <div class="glass-card" style="padding:1.5rem;">
+                        <div style="font-size:0.8rem;font-weight:700;margin-bottom:1.25rem;">UPI IDs</div>
+                        <div id="upi-id-list"
+                            style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1rem;"></div>
+                        <button onclick="openModal('add-upi')" class="btn-ghost"
+                            style="width:100%;display:flex;align-items:center;justify-content:center;gap:0.5rem;font-size:0.78rem;">
+                            <i data-lucide="plus" style="width:14px;height:14px;"></i> Add UPI ID
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FEATURE 1: UPI PIN Management + FEATURE 3: Daily Transfer Limits -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem;">
+                    <!-- UPI PIN Card -->
+                    <div class="glass-card" style="padding:1.5rem;">
+                        <div style="display:flex;align-items:center;gap:0.625rem;margin-bottom:1.25rem;">
+                            <div style="width:32px;height:32px;background:var(--primary-glow);border:1px solid var(--primary-border);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                                <i data-lucide="shield-check" style="width:15px;height:15px;color:var(--primary);display:block;"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:0.85rem;font-weight:700;">UPI PIN Security</div>
+                                <div style="font-size:0.68rem;color:var(--text-muted);">Authorise all payments</div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:1rem;">
+                            <span id="upi-pin-status-badge" style="display:inline-block;font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:99px;">⚠ PIN Not Set</span>
+                        </div>
+                        <div style="font-size:0.72rem;color:var(--text-secondary);margin-bottom:1.25rem;line-height:1.6;">
+                            Your UPI PIN protects every transaction. It is securely hashed and never stored in plain text.
+                        </div>
+                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                            <button id="upi-pin-setup-btn" onclick="openUpiPinModal('setup')" class="btn-gold" style="display:inline-flex;align-items:center;gap:0.375rem;font-size:0.75rem;">
+                                <i data-lucide="plus-circle" style="width:12px;height:12px;"></i> Set PIN
+                            </button>
+                            <button id="upi-pin-reset-btn" onclick="openUpiPinModal('reset')" class="btn-ghost" style="display:none;align-items:center;gap:0.375rem;font-size:0.75rem;">
+                                <i data-lucide="refresh-cw" style="width:12px;height:12px;"></i> Reset PIN
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Daily Transfer Limit Card -->
+                    <div class="glass-card" style="padding:1.5rem;">
+                        <div style="display:flex;align-items:center;gap:0.625rem;margin-bottom:1.25rem;">
+                            <div style="width:32px;height:32px;background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                                <i data-lucide="trending-up" style="width:15px;height:15px;color:var(--green);display:block;"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:0.85rem;font-weight:700;">Daily Transfer Limit</div>
+                                <div style="font-size:0.68rem;color:var(--text-muted);">Resets every 24 hours</div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:0.75rem;">
+                            <div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-bottom:0.5rem;">
+                                <span style="color:var(--text-muted);">Used today</span>
+                                <span id="daily-limit-used" style="font-weight:700;color:var(--text-primary);">₹0</span>
+                            </div>
+                            <div class="daily-limit-track">
+                                <div id="daily-limit-bar" class="daily-limit-fill" style="width:0%;background:var(--green);"></div>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.7rem;margin-top:0.4rem;">
+                                <span style="color:var(--text-muted);">Limit: ₹1,00,000</span>
+                                <span style="color:var(--text-secondary);">Remaining: <b id="daily-limit-rem" style="color:var(--green);">₹1,00,000</b></span>
+                            </div>
+                        </div>
+                        <div style="font-size:0.7rem;color:var(--text-muted);line-height:1.6;">
+                            Min ₹1 · Max ₹1,00,000 per transaction · Daily cap ₹1,00,000
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SETTINGS ==================== -->
+            <section id="view-settings" class="view-content">
+                <div style="margin-bottom:1.5rem;">
+                    <h2 style="font-size:1.5rem;font-weight:800;">Settings</h2>
+                    <p style="color:var(--text-secondary);font-size:0.82rem;margin-top:0.25rem;">Manage your preferences
+                    </p>
+                </div>
+                <div style="max-width:560px;display:flex;flex-direction:column;gap:0.75rem;">
+
+                    <!-- UPI Security Quick Card -->
+                    <div class="glass-card" style="padding:1.25rem 1.5rem;border-color:var(--primary-border);">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <div style="width:36px;height:36px;background:var(--primary-glow);border:1px solid var(--primary-border);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                                    <i data-lucide="shield-check" style="width:16px;height:16px;color:var(--primary);display:block;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.85rem;font-weight:600;">UPI PIN</div>
+                                    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.1rem;">Secure all payment transactions</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.625rem;">
+                                <span id="settings-pin-badge" style="font-size:0.68rem;padding:2px 8px;border-radius:99px;background:rgba(220,38,38,0.12);color:var(--red);font-weight:700;">Not Set</span>
+                                <button onclick="openUpiPinModal(document.getElementById('settings-pin-badge').textContent==='Not Set'?'setup':'reset')" class="btn-gold" style="font-size:0.72rem;padding:0.45rem 0.875rem;">Manage PIN</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card"
+                        style="padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;">
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:600;">Push Notifications</div>
+                            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.2rem;">Get payment and
+                                activity alerts</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"
+                            style="width:44px;height:24px;background:var(--primary);border-radius:99px;position:relative;cursor:pointer;transition:background 0.2s;box-shadow:0 1px 4px rgba(249,115,22,0.3);">
+                            <div
+                                style="position:absolute;right:3px;top:3px;width:18px;height:18px;background:#000;border-radius:50%;transition:right 0.2s;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card"
+                        style="padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;">
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:600;">Two-Factor Authentication</div>
+                            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.2rem;">Extra layer of
+                                security via OTP</div>
+                        </div>
+                        <div class="toggle-switch active" onclick="this.classList.toggle('active')"
+                            style="width:44px;height:24px;background:var(--primary);border-radius:99px;position:relative;cursor:pointer;transition:background 0.2s;box-shadow:0 1px 4px rgba(249,115,22,0.3);">
+                            <div
+                                style="position:absolute;right:3px;top:3px;width:18px;height:18px;background:#000;border-radius:50%;transition:right 0.2s;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card"
+                        style="padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;">
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:600;">Budget Alerts</div>
+                            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.2rem;">Alert when budget
+                                exceeds 80%</div>
+                        </div>
+                        <div class="toggle-switch" onclick="this.classList.toggle('active')"
+                            style="width:44px;height:24px;background:#E5E7EB;border-radius:99px;position:relative;cursor:pointer;transition:background 0.2s;">
+                            <div
+                                style="position:absolute;left:3px;top:3px;width:18px;height:18px;background:#9CA3AF;border-radius:50%;transition:left 0.2s;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card" style="padding:1.25rem 1.5rem;">
+                        <div style="font-size:0.85rem;font-weight:600;color:var(--red);margin-bottom:0.75rem;">Danger
+                            Zone</div>
+                        <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:1rem;">These actions are
+                            permanent and cannot be undone.</div>
+                        <button onclick="logout()" class="btn-ghost"
+                            style="font-size:0.78rem;color:var(--red);border-color:rgba(220,38,38,0.3);">Sign
+                            Out</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== REPORTS ==================== -->
+            <section id="view-reports" class="view-content">
+                <div style="margin-bottom:2rem;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+                    <div>
+                        <h2 style="font-size:1.5rem;font-weight:800;">Spending Reports</h2>
+                        <p style="color:var(--text-secondary);font-size:0.82rem;margin-top:0.25rem;">Year-over-year spending analysis &amp; insights</p>
+                    </div>
+                    <div style="display:flex;gap:0.625rem;flex-wrap:wrap;align-items:center;">
+                        <select id="report-year-select" class="input-dark" style="width:auto;font-size:0.8rem;" onchange="renderReports()">
+                            <option value="all">All Years</option>
+                        </select>
+                        <select id="report-period-select" class="input-dark" style="width:auto;font-size:0.8rem;" onchange="renderReports()">
+                            <option value="monthly">Monthly View</option>
+                            <option value="quarterly">Quarterly View</option>
+                            <option value="yearly">Yearly Summary</option>
+                        </select>
+                        <div style="display:flex;gap:0.375rem;">
+                            <button onclick="exportReport('csv')" class="btn-ghost" style="font-size:0.75rem;padding:0.6rem 1rem;display:flex;align-items:center;gap:0.4rem;">
+                                <i data-lucide="download" style="width:13px;height:13px;display:block;"></i> CSV
+                            </button>
+                            <button onclick="exportReport('json')" class="btn-ghost" style="font-size:0.75rem;padding:0.6rem 1rem;display:flex;align-items:center;gap:0.4rem;">
+                                <i data-lucide="file-json" style="width:13px;height:13px;display:block;"></i> JSON
+                            </button>
+                            <button onclick="exportReport('print')" class="btn-gold" style="font-size:0.75rem;padding:0.6rem 1rem;display:flex;align-items:center;gap:0.4rem;">
+                                <i data-lucide="printer" style="width:13px;height:13px;display:block;"></i> Print
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Stat Cards -->
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem;">
+                    <div class="stat-card" style="border-left:3px solid var(--primary);">
+                        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;margin-bottom:0.5rem;">Total Spent</div>
+                        <div style="font-size:1.35rem;font-weight:800;" id="rpt-total-spent">&#8377;0</div>
+                        <div style="font-size:0.68rem;color:var(--text-secondary);margin-top:0.25rem;" id="rpt-period-label">Selected period</div>
+                    </div>
+                    <div class="stat-card" style="border-left:3px solid var(--green);">
+                        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;margin-bottom:0.5rem;">Total Income</div>
+                        <div style="font-size:1.35rem;font-weight:800;color:var(--green);" id="rpt-total-income">&#8377;0</div>
+                        <div style="font-size:0.68rem;color:var(--text-secondary);margin-top:0.25rem;">From all sources</div>
+                    </div>
+                    <div class="stat-card" style="border-left:3px solid var(--blue);">
+                        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;margin-bottom:0.5rem;">Net Savings</div>
+                        <div style="font-size:1.35rem;font-weight:800;" id="rpt-net-savings">&#8377;0</div>
+                        <div style="font-size:0.68rem;color:var(--text-secondary);margin-top:0.25rem;">Income minus Expenses</div>
+                    </div>
+                    <div class="stat-card" style="border-left:3px solid var(--purple);">
+                        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;margin-bottom:0.5rem;">Avg / Month</div>
+                        <div style="font-size:1.35rem;font-weight:800;color:var(--purple);" id="rpt-avg-monthly">&#8377;0</div>
+                        <div style="font-size:0.68rem;color:var(--text-secondary);margin-top:0.25rem;">Expense average</div>
+                    </div>
+                    <div class="stat-card" style="border-left:3px solid var(--red);">
+                        <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;margin-bottom:0.5rem;">Transactions</div>
+                        <div style="font-size:1.35rem;font-weight:800;color:var(--red);" id="rpt-txn-count">0</div>
+                        <div style="font-size:0.68rem;color:var(--text-secondary);margin-top:0.25rem;">Total transactions</div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+                    <div class="glass-card" style="padding:1.5rem;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+                            <div>
+                                <div style="font-size:0.85rem;font-weight:700;">Spending Over Time</div>
+                                <div style="font-size:0.7rem;color:var(--text-muted);">Expenses vs Income trend</div>
+                            </div>
+                            <div style="display:flex;gap:0.75rem;">
+                                <span style="display:flex;align-items:center;gap:0.3rem;font-size:0.65rem;color:var(--text-secondary);"><span style="width:8px;height:8px;border-radius:50%;background:var(--primary);display:inline-block;"></span>Expenses</span>
+                                <span style="display:flex;align-items:center;gap:0.3rem;font-size:0.65rem;color:var(--text-secondary);"><span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;"></span>Income</span>
+                            </div>
+                        </div>
+                        <canvas id="rpt-trend-chart" style="max-height:240px;"></canvas>
+                    </div>
+                    <div class="glass-card" style="padding:1.5rem;">
+                        <div style="font-size:0.85rem;font-weight:700;margin-bottom:0.25rem;">By Category</div>
+                        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:1.25rem;">Expense breakdown</div>
+                        <canvas id="rpt-cat-chart" style="max-height:190px;"></canvas>
+                        <div id="rpt-cat-legend" style="margin-top:0.875rem;display:flex;flex-direction:column;gap:0.3rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Yearly Comparison -->
+                <div class="glass-card" style="padding:1.5rem;margin-bottom:1.5rem;">
+                    <div style="font-size:0.85rem;font-weight:700;margin-bottom:0.25rem;">Year-over-Year Comparison</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:1.25rem;">Annual spending &amp; income</div>
+                    <canvas id="rpt-yearly-chart" style="max-height:220px;"></canvas>
+                </div>
+
+                <!-- Detailed Table -->
+                <div class="glass-card" style="padding:1.5rem;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:700;">Detailed Breakdown</div>
+                            <div style="font-size:0.7rem;color:var(--text-muted);">Period-by-period summary</div>
+                        </div>
+                        <select id="rpt-cat-filter" class="input-dark" style="width:auto;font-size:0.75rem;" onchange="renderReportTable()">
+                            <option value="all">All Categories</option>
+                        </select>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;">
+                            <thead>
+                                <tr style="border-bottom:2px solid var(--border);">
+                                    <th style="text-align:left;padding:0.625rem 0.75rem;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">Period</th>
+                                    <th style="text-align:right;padding:0.625rem 0.75rem;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">Income</th>
+                                    <th style="text-align:right;padding:0.625rem 0.75rem;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">Expenses</th>
+                                    <th style="text-align:right;padding:0.625rem 0.75rem;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">Net</th>
+                                    <th style="text-align:right;padding:0.625rem 0.75rem;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">Txns</th>
+                                    <th style="text-align:right;padding:0.625rem 0.75rem;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">Top Category</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rpt-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div><!-- end app-screen -->
+
+    <!-- ============================================================
+     MODALS
+============================================================ -->
+    <div id="modal-container" class="hidden">
+
+        <!-- SUCCESS -->
+        <div id="modal-success" class="modal-card hidden" style="text-align:center;">
+            <div
+                style="width:64px;height:64px;background:rgba(22,163,74,0.1);border:2px solid rgba(22,163,74,0.25);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;">
+                <i data-lucide="check" style="width:32px;height:32px;color:var(--green);display:block;"></i>
+            </div>
+
+            <!-- Payment Steps -->
+            <div class="payment-steps" id="payment-steps-trail">
+                <div class="payment-step">
+                    <div class="step-dot done" id="step1">1</div>
+                    <div style="font-size:0.6rem;color:var(--text-muted);">Initiated</div>
+                </div>
+                <div class="step-line done" id="line1"></div>
+                <div class="payment-step">
+                    <div class="step-dot done" id="step2">2</div>
+                    <div style="font-size:0.6rem;color:var(--text-muted);">Verified</div>
+                </div>
+                <div class="step-line done" id="line2"></div>
+                <div class="payment-step">
+                    <div class="step-dot done" id="step3">✓</div>
+                    <div style="font-size:0.6rem;color:var(--text-muted);">Complete</div>
+                </div>
+            </div>
+
+            <h3 style="font-size:1.25rem;font-weight:800;margin-bottom:0.5rem;">Transaction Successful!</h3>
+            <p id="success-msg" style="color:var(--text-secondary);font-size:0.82rem;margin-bottom:1.5rem;"></p>
+            <div id="success-detail"
+                style="background:var(--bg-base);border:1px solid var(--border);border-radius:0.75rem;padding:1rem;margin-bottom:1.5rem;text-align:left;font-size:0.78rem;">
+            </div>
+            <button onclick="closeModal()" class="btn-gold" style="width:100%;padding:0.875rem;">Done</button>
+        </div>
+
+        <!-- PAYMENT PROCESSING -->
+        <div id="modal-processing" class="modal-card hidden" style="text-align:center;">
+            <div
+                style="width:64px;height:64px;background:rgba(249,115,22,0.1);border:2px solid rgba(249,115,22,0.25);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;animation:pulse-gold 1.5s infinite;">
+                <i data-lucide="send" style="width:28px;height:28px;color:var(--primary);display:block;"></i>
+            </div>
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;">Processing Payment</h3>
+            <p id="processing-msg" style="color:var(--text-secondary);font-size:0.82rem;margin-bottom:1.5rem;">
+                Connecting to payment network...</p>
+            <div class="payment-steps">
+                <div class="payment-step">
+                    <div class="step-dot active" id="proc-step1">1</div>
+                    <div style="font-size:0.6rem;color:var(--text-muted);">Initiating</div>
+                </div>
+                <div class="step-line" id="proc-line1"></div>
+                <div class="payment-step">
+                    <div class="step-dot" id="proc-step2">2</div>
+                    <div style="font-size:0.6rem;color:var(--text-muted);">Verifying</div>
+                </div>
+                <div class="step-line" id="proc-line2"></div>
+                <div class="payment-step">
+                    <div class="step-dot" id="proc-step3">3</div>
+                    <div style="font-size:0.6rem;color:var(--text-muted);">Completing</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADD BANK -->
+        <div id="modal-add-bank" class="modal-card hidden">
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:1.5rem;">Add Bank Account</h3>
+            <form onsubmit="addBank(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Bank
+                        Name</label>
+                    <select id="bank-name-input" class="input-dark">
+                        <option value="HDFC Bank">HDFC Bank</option>
+                        <option value="SBI">State Bank of India</option>
+                        <option value="ICICI Bank">ICICI Bank</option>
+                        <option value="Axis Bank">Axis Bank</option>
+                        <option value="Kotak Bank">Kotak Mahindra Bank</option>
+                        <option value="Punjab National Bank">Punjab National Bank</option>
+                        <option value="Yes Bank">Yes Bank</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Account
+                        Number</label>
+                    <input type="text" id="bank-acno-input" placeholder="12-digit account number" class="input-dark"
+                        oninput="validateAccountNo(this,'bank-acno-msg')">
+                    <div id="bank-acno-msg" class="field-msg"></div>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">IFSC
+                        Code</label>
+                    <input type="text" id="bank-ifsc-input" placeholder="HDFC0001234" class="input-dark"
+                        oninput="validateIFSC(this,'bank-ifsc-msg')" style="text-transform:uppercase;">
+                    <div id="bank-ifsc-msg" class="field-msg"></div>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Last
+                        4 Digits (display)</label>
+                    <input type="text" id="bank-last4-input" placeholder="e.g. 4242" maxlength="4" class="input-dark">
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button type="button" onclick="closeModal()" class="btn-ghost" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn-gold" style="flex:1;">Add Account</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ADD CARD -->
+        <div id="modal-add-card" class="modal-card hidden">
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:1.5rem;">Add Card</h3>
+            <form onsubmit="addCard(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Card
+                        Type</label>
+                    <select id="card-type-input" class="input-dark">
+                        <option value="Visa">Visa</option>
+                        <option value="Mastercard">Mastercard</option>
+                        <option value="RuPay">RuPay</option>
+                        <option value="Amex">American Express</option>
+                    </select>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Card
+                        Number</label>
+                    <input type="text" id="card-number-input" placeholder="•••• •••• •••• ••••" maxlength="19"
+                        class="input-dark" oninput="formatCardNumber(this)">
+                    <div id="card-number-msg" class="field-msg"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                    <div>
+                        <label
+                            style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Expiry
+                            (MM/YY)</label>
+                        <input type="text" id="card-expiry-input" placeholder="MM/YY" maxlength="5" class="input-dark"
+                            oninput="formatExpiry(this)">
+                        <div id="card-expiry-msg" class="field-msg"></div>
+                    </div>
+                    <div>
+                        <label
+                            style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">CVV</label>
+                        <input type="password" id="card-cvv-input" placeholder="•••" maxlength="4" class="input-dark">
+                    </div>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Cardholder
+                        Name</label>
+                    <input type="text" id="card-name-input" placeholder="As on card" class="input-dark">
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button type="button" onclick="closeModal()" class="btn-ghost" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn-gold" style="flex:1;">Add Card</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ADD FUNDS -->
+        <div id="modal-add-funds" class="modal-card hidden">
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:1.5rem;">Add Funds</h3>
+            <form onsubmit="addFunds(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.625rem;margin-bottom:0.5rem;">
+                    <button type="button" class="quick-amt-btn btn-ghost" onclick="setFundAmt(500)"
+                        style="font-size:0.8rem;padding:0.6rem;">₹500</button>
+                    <button type="button" class="quick-amt-btn btn-ghost" onclick="setFundAmt(1000)"
+                        style="font-size:0.8rem;padding:0.6rem;">₹1,000</button>
+                    <button type="button" class="quick-amt-btn btn-ghost" onclick="setFundAmt(5000)"
+                        style="font-size:0.8rem;padding:0.6rem;">₹5,000</button>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Amount
+                        (₹)</label>
+                    <input type="number" id="add-funds-input" placeholder="Enter amount" min="1" class="input-dark"
+                        style="font-size:1rem;font-weight:700;" required>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Source</label>
+                    <select id="add-funds-source" class="input-dark">
+                        <option value="HDFC Bank">HDFC Bank</option>
+                        <option value="UPI">UPI Transfer</option>
+                        <option value="Card">Debit Card</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button type="button" onclick="closeModal()" class="btn-ghost" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn-gold" style="flex:1;">Add Funds</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- EDIT BUDGET -->
+        <div id="modal-edit-budget" class="modal-card hidden">
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:1.5rem;">Monthly Budget Limits</h3>
+            <form onsubmit="updateBudgets(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <div id="budget-form-fields"
+                    style="max-height:300px;overflow-y:auto;padding-right:0.5rem;display:flex;flex-direction:column;gap:0.75rem;">
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button type="button" onclick="closeModal()" class="btn-ghost" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn-gold" style="flex:1;">Save Limits</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ADD CONTACT -->
+        <div id="modal-add-contact" class="modal-card hidden">
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:1.5rem;">Add Contact</h3>
+            <form onsubmit="addContact(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Full
+                        Name</label>
+                    <input type="text" id="contact-name-input" placeholder="Name" class="input-dark" required>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Mobile
+                        Number</label>
+                    <input type="tel" id="contact-phone-input" placeholder="10-digit mobile number" class="input-dark"
+                        oninput="strictPhoneInput(this,'contact-phone-msg')" maxlength="10" inputmode="numeric">
+                    <div id="contact-phone-msg" class="field-msg"></div>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">UPI
+                        ID</label>
+                    <input type="text" id="contact-upi-input" placeholder="user@bank" class="input-dark"
+                        oninput="validateUPI(this,'contact-upi-msg')">
+                    <div id="contact-upi-msg" class="field-msg"></div>
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button type="button" onclick="closeModal()" class="btn-ghost" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn-gold" style="flex:1;">Save Contact</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ADD UPI ID -->
+        <div id="modal-add-upi" class="modal-card hidden">
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:1.5rem;">Add UPI ID</h3>
+            <form onsubmit="addUpiId(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">UPI
+                        ID</label>
+                    <input type="text" id="new-upi-input" placeholder="yourname@bank" class="input-dark"
+                        oninput="validateUPI(this,'new-upi-msg')">
+                    <div id="new-upi-msg" class="field-msg"></div>
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button type="button" onclick="closeModal()" class="btn-ghost" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn-gold" style="flex:1;">Add UPI ID</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- EDIT PROFILE -->
+        <div id="modal-edit-profile" class="modal-card hidden">
+            <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:1.5rem;">Edit Profile</h3>
+            <form onsubmit="saveProfile(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                    <div>
+                        <label
+                            style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">First
+                            Name</label>
+                        <input type="text" id="edit-fname" class="input-dark">
+                    </div>
+                    <div>
+                        <label
+                            style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Last
+                            Name</label>
+                        <input type="text" id="edit-lname" class="input-dark">
+                    </div>
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Email</label>
+                    <input type="email" id="edit-email" class="input-dark">
+                </div>
+                <div>
+                    <label
+                        style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Mobile</label>
+                    <input type="tel" id="edit-phone" class="input-dark" oninput="strictPhoneInput(this,'edit-phone-msg')" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
+                    <div id="edit-phone-msg" class="field-msg"></div>
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button type="button" onclick="closeModal()" class="btn-ghost" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn-gold" style="flex:1;">Save Changes</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- UPI PIN MODAL -->
+        <div id="modal-upi-pin" class="modal-card hidden" style="max-width:380px;">
+            <input type="hidden" id="upi-pin-mode" value="setup">
+            <div style="text-align:center;margin-bottom:1.5rem;">
+                <div style="width:56px;height:56px;background:var(--primary-glow);border:2px solid var(--primary-border);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+                    <i data-lucide="shield-check" style="width:26px;height:26px;color:var(--primary);display:block;"></i>
+                </div>
+                <h3 id="upi-pin-title" style="font-size:1.1rem;font-weight:800;">Set UPI PIN</h3>
+                <p id="upi-pin-subtitle" style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.4rem;"></p>
+            </div>
+
+            <!-- Recovery section (for reset mode) -->
+            <div id="upi-pin-recovery" style="display:none;margin-bottom:1rem;">
+                <label style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Verify Email</label>
+                <input type="email" id="upi-pin-recovery-email" placeholder="Enter your registered email" class="input-dark">
+                <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.3rem;">Must match your account email to reset PIN</div>
+            </div>
+
+            <form onsubmit="submitUpiPin(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <div>
+                    <label style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.6rem;">
+                        <span id="upi-pin-label">Enter PIN</span> <span style="color:var(--text-muted);font-weight:400;">(4–6 digits)</span>
+                    </label>
+                    <div id="upi-pin-dots" style="display:flex;gap:0.5rem;justify-content:center;margin-bottom:0.75rem;"></div>
+                    <input type="password" id="upi-pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                        oninput="onPinInput('upi-pin-input','upi-pin-dots')"
+                        placeholder="••••••" class="input-dark" style="text-align:center;letter-spacing:0.3em;font-size:1.25rem;font-weight:700;" autocomplete="one-time-code">
+                    <div id="upi-pin-msg" class="field-msg" style="text-align:center;margin-top:0.4rem;"></div>
+                </div>
+
+                <div id="upi-pin-confirm-row" style="display:flex;flex-direction:column;gap:0.4rem;">
+                    <label style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Confirm PIN</label>
+                    <div id="upi-pin-confirm-dots" style="display:flex;gap:0.5rem;justify-content:center;margin-bottom:0.75rem;"></div>
+                    <input type="password" id="upi-pin-confirm" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                        oninput="onPinInput('upi-pin-confirm','upi-pin-confirm-dots')"
+                        placeholder="••••••" class="input-dark" style="text-align:center;letter-spacing:0.3em;font-size:1.25rem;font-weight:700;">
+                </div>
+
+                <a id="upi-pin-forgot-link" href="#" onclick="event.preventDefault();openUpiPinModal('reset');" style="display:none;text-align:center;font-size:0.75rem;color:var(--primary);text-decoration:none;margin-top:-0.25rem;">Forgot PIN? Reset it</a>
+
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button type="button" onclick="closeModal()" class="btn-ghost" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn-gold" style="flex:1;">Confirm</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- CUSTOM CATEGORY MODAL -->
+        <div id="modal-custom-cat" class="modal-card hidden">
+            <input type="hidden" id="cat-edit-idx" value="">
+            <h3 id="cat-modal-title" style="font-size:1.1rem;font-weight:800;margin-bottom:1.5rem;">Add Category</h3>
+            <form onsubmit="submitCustomCategory(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <div>
+                    <label style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Category Name</label>
+                    <input type="text" id="cat-name-input" placeholder="e.g. Travel, Health, Education" class="input-dark" oninput="document.getElementById('cat-name-msg').textContent=''">
+                    <div id="cat-name-msg" class="field-msg"></div>
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.4rem;">Monthly Budget (₹)</label>
+                    <input type="number" id="cat-budget-input" placeholder="5000" min="0" class="input-dark">
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);font-weight:700;margin-bottom:0.6rem;">Choose Color</label>
+                    <div id="cat-color-picker" style="display:flex;gap:0.625rem;flex-wrap:wrap;"></div>
+                    <input type="hidden" id="cat-color-value">
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+                    <button type="button" onclick="closeModal()" class="btn-ghost" style="flex:1;">Cancel</button>
+                    <button type="submit" class="btn-gold" style="flex:1;">Save Category</button>
+                </div>
+            </form>
+        </div>
+
+    </div><!-- end modal-container -->
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
